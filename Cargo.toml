@@ -5,12 +5,12 @@ edition = "2024"
 
 [dependencies]
 # CLI 환결 성정
-clap = { version = "4.4", features = ["derive"]}
+clap = { version = "4.4", features = ["derive"] }
 # YAML
-serde = { version = "1.0", features = ["derive"]}
+serde = { version = "1.0", features = ["derive"] }
 serde_yaml = "0.9"
 # ID 생성
-uuid = { version = "1.6.0", features = ["v4"]}
+uuid = { version = "1.6.0", features = ["v4"] }
 # 외부 에디터 실행 - git commit 같은거
 edit = "0.1"
 # TUI
@@ -21,3 +21,5 @@ crossterm = "0.27"
 arboard = "3.2"
 # 에러
 anyhow = "1.0"
+# 시간
+chrono = "0.4.24"
