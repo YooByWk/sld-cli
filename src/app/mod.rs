@@ -1,6 +1,7 @@
 use crate::model::{SLDProject, SpecNode};
 use anyhow;
 use std::path::Path;
+use anyhow::Error;
 
 pub mod handler;
 
@@ -17,15 +18,17 @@ pub trait Update {
 pub enum Msg {
     MoveUp,
     MoveDown,
-    // MoveRight,
-    // MoveLeft,
-    HandleEditContent,
+    MoveRight, // 메모 확장
+    MoveLeft,
+    HandleEditContent, // Enter
     HandleAddChild,
     ToggleStatus,
     ToggleShowDone,
     HandleCopyId,
     HandleExport,
-    Init,
+    HandleAddRoot,
+    ForceRerender,
+    ToggleHelpMessage,
 }
 
 /// 앱의 현재 상태
@@ -36,6 +39,8 @@ pub struct App {
     pub show_done: bool,
     pub status_message: String,
     pub needs_init: bool,
+    pub show_memo: bool,
+    pub help_message: String,
 }
 
 impl App {
@@ -64,8 +69,10 @@ impl App {
             } else {
                 "SLD TUI 시작됨. ↑↓로 이동."
             }
-            .to_string(),
+                .to_string(),
             needs_init,
+            show_memo: false,
+            help_message: "↑↓ 이동 | Enter 수정 | c 추가 | →/← 메모 | d/k 완료 | h 숨기기 | y 복사 | e 내보내기 | R 루트 추가 | ; 강제 리렌더링 | q 종료".to_string(),
         };
         if !needs_init {
             app.flatten_nodes();
@@ -75,7 +82,6 @@ impl App {
 
     /// 노드 평탄화 및 필터링
     pub fn flatten_nodes(&mut self) {
-        // [변경 지점]: 현재 선택된 노드의 ID를 저장하여 필터링 후 추적합니다.
         let selected_id = self
             .all_nodes
             .get(self.selected_index)
@@ -129,8 +135,23 @@ impl App {
     }
 }
 
+
 impl Update for App {
     fn update(&mut self, msg: Msg) -> Result<(), anyhow::Error> {
-        self::handler::handle_update(self, msg)
+        match msg {
+            Msg::ToggleHelpMessage => handle_toggle_help_message(self),
+            Msg::ForceRerender => handle_force_rerender(self),
+            _ => self::handler::handle_update(self, msg)
+        }
     }
+}
+
+fn handle_toggle_help_message(app: &mut App) -> Result<(), anyhow::Error> {
+    app.status_message = app.help_message.clone();
+    Ok(())
+}
+
+fn handle_force_rerender(app: &mut App) -> Result<(), anyhow::Error> {
+    app.status_message = " 화면이 강제로 다시 그려졌습니다.".to_string();
+    Ok(())
 }

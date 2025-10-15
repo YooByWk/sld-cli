@@ -19,6 +19,8 @@ pub struct SpecNode {
     pub status: String,
     pub content_path: Option<String>,
     pub children: Option<Vec<SpecNode>>,
+    #[serde(default)]
+    pub memo: String,
 }
 
 impl SpecNode {
@@ -39,6 +41,8 @@ impl SpecNode {
             status: default_status(),
             content_path,
             children: Some(Vec::new()),
+            memo: String::new()
+
         }
     } // new
 
@@ -53,18 +57,16 @@ impl SpecNode {
 
     /// TUI 문자열 포멧
     pub fn display_string(&self, is_selected: bool) -> String {
-        // [변경 지점]: 특수 문자 제거 (폰트 이슈 회피)
         let status_symbol = if self.status == "DONE" {
             "[X]"
         } else {
-            "[O]" 
+            "[O]"
         };
         let indent = "  ".repeat(self.depth);
-        let prefix = if is_selected { "> " } else { "  " }; // ▶ 
-
-        format!(
-            "{}{}{} [{}] {}",
-            prefix, indent, status_symbol, self.node_type, self.title
+        let prefix = if is_selected { "> " } else { "  " }; // ▶
+        let memo_symbol = if !self.memo.is_empty() { " @" } else { "X" };        format!(
+            "{}{}{} [{}] {}, 메모: [{}]",
+            prefix, indent, status_symbol, self.node_type, self.title, memo_symbol
         )
     }
 }
