@@ -1,20 +1,23 @@
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+pub const CONTENT_DIR: &str = "content";
+
+/// 기본 상태 설정 헬퍼
 fn default_status() -> String {
     "TODO".to_string()
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct SpecNode{
+pub struct SpecNode {
     pub id: String,
     pub depth: usize,
-    pub title : String,
+    pub title: String,
     #[serde(rename = "type")]
-    pub node_type : String, // 명세 질문 학습 메타질문 재고
+    pub node_type: String, // 명세 질문 학습 메타질문 재고
     pub status: String,
     pub content_path: Option<String>,
-    pub children: Option<Vec<SpecNode>>
+    pub children: Option<Vec<SpecNode>>,
 }
 
 impl SpecNode {
@@ -22,7 +25,7 @@ impl SpecNode {
     pub fn new(depth: usize, title: String, node_type: String) -> Self {
         let id = format!("n-{}", Uuid::new_v4());
         let content_path = if ["학습", "재학습", "재고"].contains(&node_type.as_str()) {
-            Some(format!("{}/{}.md", super::CONTENT_DIR, id))
+            Some(format!("{}/{}.md", CONTENT_DIR, id))
         } else {
             None
         };
@@ -34,7 +37,7 @@ impl SpecNode {
             node_type,
             status: default_status(),
             content_path,
-            children: Some(Vec::new())
+            children: Some(Vec::new()),
         }
     } // new
 
@@ -49,15 +52,22 @@ impl SpecNode {
 
     /// TUI 문자열 포멧
     pub fn display_string(&self, is_selected: bool) -> String {
-        let status_symbol = if self.status == "DONE" { "[✔]" } else { "[ ]" };
+        let status_symbol = if self.status == "DONE" {
+            "[✔]"
+        } else {
+            "[ ]"
+        };
         let indent = "  ".repeat(self.depth);
         let prefix = if is_selected { "▶ " } else { "  " };
 
-        format!("{}{}{} [{}] {}", prefix, indent, status_symbol, self.node_type, self.title)
+        format!(
+            "{}{}{} [{}] {}",
+            prefix, indent, status_symbol, self.node_type, self.title
+        )
     }
 }
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct SLDProject {
-    pub root: SpecNode
+    pub root: SpecNode,
 }
