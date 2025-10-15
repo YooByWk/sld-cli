@@ -15,6 +15,7 @@ pub struct SpecNode {
     pub title: String,
     #[serde(rename = "type")]
     pub node_type: String, // 명세 질문 학습 메타질문 재고
+    #[serde(default = "default_status")] // default_status 헬퍼 사용을 위해 추가
     pub status: String,
     pub content_path: Option<String>,
     pub children: Option<Vec<SpecNode>>,
@@ -52,13 +53,14 @@ impl SpecNode {
 
     /// TUI 문자열 포멧
     pub fn display_string(&self, is_selected: bool) -> String {
+        // [변경 지점]: 특수 문자 제거 (폰트 이슈 회피)
         let status_symbol = if self.status == "DONE" {
-            "[✔]"
+            "[X]"
         } else {
-            "[ ]"
+            "[O]" 
         };
         let indent = "  ".repeat(self.depth);
-        let prefix = if is_selected { "▶ " } else { "  " };
+        let prefix = if is_selected { "> " } else { "  " }; // ▶ 
 
         format!(
             "{}{}{} [{}] {}",

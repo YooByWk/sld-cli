@@ -2,6 +2,8 @@ use crate::model::{SLDProject, SpecNode};
 use anyhow;
 use std::path::Path;
 
+pub mod handler;
+
 pub const SPEC_FILE: &str = "sld.yaml";
 pub const MAX_DEPTH: usize = 5;
 
@@ -73,6 +75,12 @@ impl App {
 
     /// 노드 평탄화 및 필터링
     pub fn flatten_nodes(&mut self) {
+        // [변경 지점]: 현재 선택된 노드의 ID를 저장하여 필터링 후 추적합니다.
+        let selected_id = self
+            .all_nodes
+            .get(self.selected_index)
+            .map(|n| n.id.clone());
+
         let flat_nodes = Self::recurse_flatten(&self.project.root);
         self.all_nodes = flat_nodes;
 
@@ -81,10 +89,13 @@ impl App {
             self.all_nodes.retain(|n| n.status == "TODO");
         }
 
-        // 인덱스 조정
-        if self.all_nodes.is_empty() {
-            self.selected_index = 0;
-        } else if self.selected_index >= self.all_nodes.len() {
+        if let Some(id) = selected_id {
+            if let Some(new_index) = self.all_nodes.iter().position(|n| n.id == id) {
+                self.selected_index = new_index;
+            } else {
+                self.selected_index = self.all_nodes.len().saturating_sub(1);
+            }
+        } else {
             self.selected_index = self.all_nodes.len().saturating_sub(1);
         }
     }
@@ -118,7 +129,6 @@ impl App {
     }
 }
 
-pub mod handler;
 impl Update for App {
     fn update(&mut self, msg: Msg) -> Result<(), anyhow::Error> {
         self::handler::handle_update(self, msg)
